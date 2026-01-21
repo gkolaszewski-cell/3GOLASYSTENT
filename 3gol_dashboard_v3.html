@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>3GOL ETF – Dashboard LIVE (Korekta‑Odbicie)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    :root {
+      --bg: #050810;
+      --bg-card: #101522;
+      --bg-card-soft: #151b2b;
+      --border-soft: #252b3d;
+      --text: #f5f7ff;
+      --text-soft: #9aa4c6;
+      --accent: #ffb74d;
+      --green: #35c759;
+      --yellow: #ffcc00;
+      --red: #ff3b30;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1b2340 0, #050810 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2.2fr 1.8fr;
+      grid-template-rows: auto auto;
+      gap: 16px;
+    }
+
+    header {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    header h1 {
+      font-size: 1.3rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    header .tagline {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+    }
+
+    .pill {
+      border-radius: 99px;
+      padding: 4px 10px;
+      border: 1px solid var(--border-soft);
+      background: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0));
+      font-size: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill span.dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 6px rgba(53,199,89,0.7);
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, rgba(255,255,255,0.06), transparent 45%),
+                  var(--bg-card);
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+      padding: 12px 14px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.35);
+    }
+
+    .card h2 {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-soft);
+      margin-bottom: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 0.75rem;
+      color: var(--text-soft);
+      margin-bottom: 8px;
+    }
+
+    .note {
+      font-size: 0.7rem;
+      color: var(--text-soft);
+      margin-top: 4px;
+    }
+
+    .left-column {
+      display: grid;
+      grid-template-rows: auto auto;
+      gap: 16px;
+    }
+
+    .right-column {
+      display: grid;
+      grid-template-rows: auto auto;
+      gap: 16px;
+    }
+
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+
+    .price-row .symbol {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      color: var(--text-soft);
+    }
+
+    .price-row .price {
+      font-size: 1.6rem;
+    }
+
+    .price-row .currency {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      margin-left: 4px;
+    }
+
+    .price-change {
+      font-size: 0.8rem;
+      color: var(--green);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 8px;
+    }
+
+    .metric {
+      background: var(--bg-card-soft);
+      border-radius: 10px;
+      padding: 8px 10px;
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      color: var(--text-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 1.05rem;
+    }
+
+    .badge {
+      font-size: 0.65rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .badge.green { color: var(--green); border-color: var(--green); }
+    .badge.yellow { color: var(--yellow); border-color: var(--yellow); }
+    .badge.red { color: var(--red); border-color: var(--red); }
+
+    .signal-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+      display: inline-block;
+    }
+
+    .signal-dot.green { background: var(--green); box-shadow: 0 0 6px rgba(53,199,89,0.7); }
+    .signal-dot.yellow { background: var(--yellow); box-shadow: 0 0 6px rgba(255,204,0,0.7); }
+    .signal-dot.red { background: var(--red); box-shadow: 0 0 6px rgba(255,59,48,0.7); }
+
+    .highlight-line {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--text-soft);
+    }
+
+    .strategy-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1.6fr);
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .strategy-block {
+      background: var(--bg-card-soft);
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.04);
+      padding: 8px 10px;
+      font-size: 0.78rem;
+    }
+
+    .strategy-block h3 {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 4px;
+    }
+
+    .strategy-block ul {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .strategy-block li {
+      margin-bottom: 3px;
+      line-height: 1.3;
+    }
+
+    .rule-green { color: var(--green); }
+    .rule-yellow { color: var(--yellow); }
+    .rule-red { color: var(--red); }
+
+    .decision-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.75rem;
+      margin-top: 6px;
+    }
+
+    .decision-chip span.label {
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 0.7rem;
+    }
+
+    .pos-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .pos-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .pos-main .big-number {
+      font-size: 1.25rem;
+    }
+
+    .pos-main .sub {
+      font-size: 0.74rem;
+      color: var(--text-soft);
+    }
+
+    .pos-cols {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .inline-label {
+      font-size: 0.75rem;
+      color: var(--text-soft);
+    }
+
+    .inline-value {
+      font-size: 0.9rem;
+    }
+
+    .inline-value.positive { color: var(--green); }
+    .inline-value.negative { color: var(--red); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.75rem;
+      margin-top: 6px;
+    }
+
+    th, td {
+      padding: 3px 0;
+      text-align: left;
+      color: var(--text-soft);
+    }
+
+    th {
+      font-weight: 500;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+
+    td {
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .tp { color: var(--green); }
+    .sl { color: var(--red); }
+
+    .macro-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .macro-item {
+      background: var(--bg-card-soft);
+      border-radius: 10px;
+      padding: 6px 8px;
+      border: 1px solid rgba(255,255,255,0.03);
+      font-size: 0.78rem;
+    }
+
+    .macro-label {
+      font-size: 0.72rem;
+      color: var(--text-soft);
+      margin-bottom: 2px;
+    }
+
+    .macro-value {
+      font-size: 0.9rem;
+    }
+
+    .macro-note {
+      font-size: 0.72rem;
+      color: var(--text-soft);
+      margin-top: 4px;
+    }
+
+    .sr-bar {
+      margin-top: 8px;
+      font-size: 0.74rem;
+      color: var(--text-soft);
+    }
+
+    .sr-line {
+      margin-top: 6px;
+      height: 4px;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #35c759 0%, #ffcc00 40%, #ff3b30 100%);
+      position: relative;
+    }
+
+    .sr-marker {
+      position: absolute;
+      top: -4px;
+      width: 1px;
+      height: 12px;
+      background: #fff;
+    }
+
+    .sr-marker-label {
+      position: absolute;
+      top: 10px;
+      transform: translateX(-50%);
+      font-size: 0.7rem;
+    }
+
+    .settings {
+      margin-top: 10px;
+      border-top: 1px dashed rgba(255,255,255,0.15);
+      padding-top: 8px;
+      font-size: 0.74rem;
+      color: var(--text-soft);
+    }
+
+    .settings-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .settings-row label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .settings-row input {
+      background: #050814;
+      border-radius: 6px;
+      border: 1px solid var(--border-soft);
+      color: var(--text);
+      padding: 2px 6px;
+      font-size: 0.75rem;
+      width: 70px;
+    }
+
+    .btn {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.18);
+      font-size: 0.74rem;
+      background: linear-gradient(135deg, rgba(255,255,255,0.18), rgba(255,255,255,0.02));
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .btn.small {
+      padding: 3px 7px;
+      font-size: 0.7rem;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border-style: dashed;
+    }
+
+    @media (max-width: 920px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 10px;
+      }
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>3GOL ETF – Korekta‑Odbicie</h1>
+        <div class="tagline">WisdomTree Gold 3x Daily Leveraged · LIVE (Alpha Vantage)</div>
+      </div>
+      <div class="pill">
+        <span class="dot"></span>
+        <span>Rules‑driven intraday / EOD bez FOMO</span>
+      </div>
+    </header>
+
+    <!-- LEWA KOLUMNA -->
+    <section class="left-column">
+      <div class="card" id="snapshot-card">
+        <h2>Snapshot rynku</h2>
+        <div class="card-subtitle">
+          Cena 3GOL LIVE z Alpha Vantage, wskaźniki RSI/MACD/StochRSI na razie ręcznie z TradingView. [web:34][web:37]
+        </div>
+        <div class="note" id="apiStatus" style="margin-bottom:6px;color:#ffb74d;">
+          Łączenie z Alpha Vantage...
+        </div>
+
+        <div class="price-row">
+          <div>
+            <div class="symbol">3GOL · LSE · USD</div>
+            <div class="price">
+              <span id="price">280.91</span>
+              <span class="currency">USD</span>
+            </div>
+          </div>
+          <div class="price-change">
+            Momentum: <span id="momentumLabel">silne ↑</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="metric">
+            <div class="metric-label">
+              <span>RSI (14)</span>
+              <span class="badge red" id="rsiBadge">Wykupienie</span>
+            </div>
+            <div class="metric-value" id="rsiValue">85</div>
+            <div class="highlight-line">
+              <span class="signal-dot red"></span>
+              RSI &gt; 70 ⇒ RED (sprzedaż / redukcja)
+            </div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-label">
+              <span>MACD</span>
+              <span class="badge green" id="macdBadge">Pozytywny</span>
+            </div>
+            <div class="metric-value" id="macdValue">byczy, histogram max</div>
+            <div class="highlight-line">
+              <span class="signal-dot green"></span>
+              Cross up + RSI &lt; 45 ⇒ BUY
+            </div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-label">
+              <span>StochRSI</span>
+              <span class="badge red" id="stochBadge">Ekstremum</span>
+            </div>
+            <div class="metric-value" id="stochValue">92</div>
+            <div class="highlight-line">
+              Ekstremalne oscylatory ⇒ ryzyko korekty
+            </div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-label">
+              <span>Wolumen</span>
+              <span class="badge yellow" id="volBadge">+14% vs średnia</span>
+            </div>
+            <div class="metric-value">
+              <span id="volume">160M</span> vs <span id="volumeAvg">140M</span>
+            </div>
+            <div class="highlight-line">
+              Skok wolumenu potwierdza siłę ruchu
+            </div>
+          </div>
+        </div>
+
+        <div class="sr-bar">
+          Strefy S/R: Support <strong>270</strong> · Pivot <strong>280</strong> · Opor <strong>290</strong> USD
+          <div class="sr-line">
+            <div class="sr-marker" style="left:0%;">
+              <div class="sr-marker-label">S 270</div>
+            </div>
+            <div class="sr-marker" style="left:50%;">
+              <div class="sr-marker-label">P 280</div>
+            </div>
+            <div class="sr-marker" style="left:100%;">
+              <div class="sr-marker-label">R 290</div>
+            </div>
+            <div class="sr-marker" id="priceMarker" style="left:54%;">
+              <div class="sr-marker-label" id="priceMarkerLabel">Now 280.9</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings">
+          <div class="settings-row">
+            <label>Cena (LIVE):
+              <input id="inpPrice" type="number" step="0.01" value="280.91">
+            </label>
+            <label>RSI:
+              <input id="inpRSI" type="number" step="1" value="85">
+            </label>
+            <label>StochRSI:
+              <input id="inpStoch" type="number" step="1" value="92">
+            </label>
+            <label>Wolumen (M):
+              <input id="inpVol" type="number" step="1" value="160">
+            </label>
+            <button class="btn small" id="btnRefresh">Odśwież DEMO wskaźniki</button>
+          </div>
+          <div class="note">
+            Cena 3GOL aktualizuje się automatycznie co 60 s; wskaźniki możesz przepisywać z TradingView. [web:34][web:37]
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="strategy-card">
+        <h2>Strategia „Korekta‑Odbicie”</h2>
+        <div class="card-subtitle">RSI+MACD jako filtr wejścia/wyjścia, twarde TP/SL.</div>
+
+        <div class="strategy-grid">
+          <div class="strategy-block">
+            <h3>Reguły techniczne</h3>
+            <ul>
+              <li class="rule-green">
+                🟢 BUY: RSI &lt; 45 + MACD cross up
+              </li>
+              <li class="rule-red">
+                🔴 SELL: RSI &gt; 70 lub dywergencja / ATH
+              </li>
+              <li class="rule-yellow">
+                🟡 HOLD: 50 &lt; RSI &lt; 70, trailing stop
+              </li>
+              <li>
+                ATH risk: czekaj korektę (&lt; RSI 50) dla nowych wejść
+              </li>
+              <li>
+                Max pozycja: 40 szt (alert &gt; 5% portfela)
+              </li>
+            </ul>
+
+            <div class="decision-chip" id="decisionChip">
+              <span class="signal-dot red"></span>
+              <span class="label" id="decisionLabel">AKTYWNE 🔴 SELL</span>
+              <span id="decisionHint">Cena blisko ATH, RSI 85</span>
+            </div>
+          </div>
+
+          <div class="strategy-block">
+            <h3>Strefy wejścia / wyjścia</h3>
+            <ul>
+              <li class="rule-green">
+                Entry: 260–270 USD (po korekcie)
+              </li>
+              <li>
+                SL: 185–190 USD (ok. −10% pod wejściem)
+              </li>
+              <li>
+                TP1: 210–215 USD (7–12% zysku)
+              </li>
+              <li>
+                TP2: 220–225 USD (12–18%, strefa dystrybucji)
+              </li>
+            </ul>
+            <div class="note">
+              Dashboard = mapa decyzji; zlecenia zawsze ustawiasz ręcznie w platformie.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRAWA KOLUMNA -->
+    <section class="right-column">
+      <div class="card" id="position-card">
+        <h2>Moja pozycja w 3GOL</h2>
+        <div class="card-subtitle">DEMO: 47 szt, średni koszt 220 USD (dopasuj do realnej pozycji).</div>
+
+        <div class="pos-header">
+          <div>
+            <div class="inline-label">Aktywna decyzja wg zasad</div>
+            <div class="decision-chip" id="positionDecisionChip">
+              <span class="signal-dot red" id="positionSignalDot"></span>
+              <span class="label" id="positionDecisionLabel">Sprzedaj 50% @ 285</span>
+            </div>
+          </div>
+          <button class="btn btn-outline small" id="btnHalfExit">Symuluj sprzedaż 50%</button>
+        </div>
+
+        <div class="pos-main">
+          <div>
+            <div class="inline-label">Wielkość pozycji</div>
+            <div class="big-number">
+              <span id="posSize">47</span> szt
+            </div>
+            <div class="sub">
+              Max plan: 40 szt · ALERT przy &gt; 5% portfela
+            </div>
+          </div>
+          <div>
+            <div class="inline-label">Wartość pozycji</div>
+            <div class="big-number">
+              <span id="posValue">13,202.77</span> USD
+            </div>
+            <div class="sub">
+              Przy cenie <span id="posPriceInline">280.91</span> USD/szt
+            </div>
+          </div>
+        </div>
+
+        <div class="pos-cols">
+          <div>
+            <div class="inline-label">Średni koszt zakupu</div>
+            <div class="inline-value">
+              <span id="avgCost">220.00</span> USD
+            </div>
+          </div>
+          <div>
+            <div class="inline-label">Łączny P/L (brutto)</div>
+            <div class="inline-value positive" id="plValue">
+              +2,852.77 USD (≈ +21.6%)
+            </div>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Poziom</th>
+              <th>Cena (USD)</th>
+              <th>Komentarz</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="tp">TP1</td>
+              <td>210–215</td>
+              <td>Częściowa realizacja zysków</td>
+            </tr>
+            <tr>
+              <td class="tp">TP2</td>
+              <td>220–225</td>
+              <td>Strefa silnej dystrybucji</td>
+            </tr>
+            <tr>
+              <td class="sl">SL</td>
+              <td>185–190</td>
+              <td>Kontrolowana strata (~−10%)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="settings">
+          <div class="settings-row">
+            <label>Szt:
+              <input id="inpSize" type="number" step="1" value="47">
+            </label>
+            <label>Avg cost:
+              <input id="inpAvgCost" type="number" step="0.01" value="220">
+            </label>
+            <label>TP1:
+              <input id="inpTP1" type="number" step="0.1" value="210">
+            </label>
+            <label>SL:
+              <input id="inpSL" type="number" step="0.1" value="190">
+            </label>
+            <button class="btn small" id="btnRecalcPL">Przelicz P/L</button>
+          </div>
+          <div class="note">
+            Ustaw swoje realne parametry pozycji, potem „Przelicz P/L”.
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="macro-card">
+        <h2>Makro tło</h2>
+        <div class="card-subtitle">
+          XAU/USD i USD/PLN aktualizowane z Alpha Vantage co 5 minut (limity darmowego planu). [web:34][web:37][web:46]
+        </div>
+
+        <div class="macro-row">
+          <div class="macro-item">
+            <div class="macro-label">XAU/USD</div>
+            <div class="macro-value" id="xauValue">4,820</div>
+            <div class="macro-note">
+              Bycze złoto ⇒ 3× lewarowany ruch na 3GOL.
+            </div>
+          </div>
+          <div class="macro-item">
+            <div class="macro-label">USD/PLN</div>
+            <div class="macro-value" id="fxValue">4.02</div>
+            <div class="macro-note">
+              Silniejszy USD = większy zysk w PLN przy realizacji.
+            </div>
+          </div>
+        </div>
+
+        <div class="settings">
+          <div class="settings-row">
+            <label>XAU:
+              <input id="inpXAU" type="number" step="1" value="4820">
+            </label>
+            <label>USD/PLN:
+              <input id="inpFX" type="number" step="0.01" value="4.02">
+            </label>
+            <button class="btn small" id="btnMacroUpdate">Aktualizuj ręcznie</button>
+          </div>
+          <div class="note">
+            API nadpisze te wartości co 5 min; przy offline możesz wpisać ręcznie.
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const state = {
+      price: 280.91,
+      rsi: 85,
+      stoch: 92,
+      macdPositive: true,
+      volume: 160,
+      volumeAvg: 140,
+      support: 270,
+      pivot: 280,
+      resist: 290,
+      size: 47,
+      avgCost: 220,
+      tp1: 210,
+      sl: 190,
+      xau: 4820,
+      fx: 4.02
+    };
+
+    const API_KEY = "CMQ97GO6LRTN39GX";
+    const SYMBOL_3GOL = "3GOL.LON";
+
+    function setApiStatus(msg, type = "info") {
+      const el = document.getElementById("apiStatus");
+      if (!el) return;
+      el.textContent = msg;
+      el.style.color = type === "error" ? "#ff3b30" : "#ffb74d";
+    }
+
+    async function fetch3GOLPrice() {
+      try {
+        setApiStatus("Aktualizuję 3GOL z Alpha Vantage...", "info");
+        const url =
+          `https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=${SYMBOL_3GOL}&apikey=${API_KEY}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data["Note"]) {
+          setApiStatus("Limit Alpha Vantage osiągnięty, spróbuj za kilka minut.", "error");
+          return;
+        }
+
+        const quote = data["Global Quote"];
+        if (!quote) {
+          setApiStatus("Brak danych 3GOL (Global Quote).", "error");
+          return;
+        }
+
+        const livePrice = parseFloat(quote["05. price"]);
+        if (!isNaN(livePrice)) {
+          state.price = livePrice;
+          const inp = document.getElementById("inpPrice");
+          if (inp) inp.value = livePrice.toFixed(2);
+
+          updateSnapshot();
+          updateDecision();
+          updatePosition();
+          setApiStatus("Cena 3GOL odświeżona z Alpha Vantage.", "info");
+        } else {
+          setApiStatus("Nie udało się sparsować ceny 3GOL.", "error");
+        }
+      } catch (err) {
+        console.error("Błąd 3GOL:", err);
+        setApiStatus("Błąd połączenia z Alpha Vantage (3GOL).", "error");
+      }
+    }
+
+    async function fetchXAU() {
+      try {
+        const url =
+          `https://www.alphavantage.co/query?function=CURRENCY_EXCHANGE_RATE&from_currency=XAU&to_currency=USD&apikey=${API_KEY}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data["Note"]) return;
+
+        const rateRaw = data["Realtime Currency Exchange Rate"];
+        if (!rateRaw) return;
+
+        const rate = parseFloat(rateRaw["5. Exchange Rate"]);
+        if (!isNaN(rate)) {
+          state.xau = rate * 100;
+          document.getElementById("inpXAU").value = state.xau.toFixed(0);
+          updateMacro();
+        }
+      } catch (err) {
+        console.error("Błąd XAU/USD:", err);
+      }
+    }
+
+    async function fetchFX() {
+      try {
+        const url =
+          `https://www.alphavantage.co/query?function=CURRENCY_EXCHANGE_RATE&from_currency=USD&to_currency=PLN&apikey=${API_KEY}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data["Note"]) return;
+
+        const rateRaw = data["Realtime Currency Exchange Rate"];
+        if (!rateRaw) return;
+
+        const rate = parseFloat(rateRaw["5. Exchange Rate"]);
+        if (!isNaN(rate)) {
+          state.fx = rate;
+          document.getElementById("inpFX").value = rate.toFixed(2);
+          updateMacro();
+        }
+      } catch (err) {
+        console.error("Błąd USD/PLN:", err);
+      }
+    }
+
+    function fmt(num, decimals = 2) {
+      return Number(num).toFixed(decimals);
+    }
+
+    function calcDecision(rsi, macdPositive, price, pivot, resist) {
+      if (rsi < 45 && macdPositive) {
+        return {
+          color: "green",
+          label: "AKTYWNE 🟢 BUY",
+          hint: "RSI < 45 + MACD up – szukaj wejścia 260–270"
+        };
+      }
+      if (rsi > 70 || price >= resist) {
+        return {
+          color: "red",
+          label: "AKTYWNE 🔴 SELL",
+          hint: "RSI wysokie / ATH – redukcja, trail stop"
+        };
+      }
+      if (rsi > 50 && rsi <= 70) {
+        return {
+          color: "yellow",
+          label: "AKTYWNE 🟡 HOLD",
+          hint: "Trend działa – trzymaj, podciągaj SL"
+        };
+      }
+      return {
+        color: "yellow",
+        label: "NEUTRAL HOLD",
+        hint: "Brak ekstremów, czekaj na klarowny sygnał"
+      };
+    }
+
+    function updateSnapshot() {
+      const priceEl = document.getElementById("price");
+      const momentumLabel = document.getElementById("momentumLabel");
+      const rsiBadge = document.getElementById("rsiBadge");
+      const rsiValue = document.getElementById("rsiValue");
+      const stochBadge = document.getElementById("stochBadge");
+      const stochValue = document.getElementById("stochValue");
+      const volBadge = document.getElementById("volBadge");
+      const volumeEl = document.getElementById("volume");
+      const volumeAvgEl = document.getElementById("volumeAvg");
+      const priceMarker = document.getElementById("priceMarker");
+      const priceMarkerLabel = document.getElementById("priceMarkerLabel");
+
+      priceEl.textContent = fmt(state.price);
+      rsiValue.textContent = fmt(state.rsi, 0);
+      stochValue.textContent = fmt(state.stoch, 0);
+      volumeEl.textContent = fmt(state.volume, 0) + "M";
+      volumeAvgEl.textContent = fmt(state.volumeAvg, 0) + "M";
+
+      const relVol = (state.volume - state.volumeAvg) / state.volumeAvg * 100;
+      let volText = (relVol >= 0 ? "+" : "") + fmt(relVol, 1) + "% vs średnia";
+      volBadge.textContent = volText;
+      volBadge.classList.remove("green", "yellow", "red");
+      if (relVol > 10) volBadge.classList.add("yellow");
+      else if (relVol < -10) volBadge.classList.add("red");
+      else volBadge.classList.add("green");
+
+      rsiBadge.classList.remove("green", "yellow", "red");
+      if (state.rsi < 45) {
+        rsiBadge.textContent = "Strefa BUY";
+        rsiBadge.classList.add("green");
+      } else if (state.rsi > 70) {
+        rsiBadge.textContent = "Wykupienie";
+        rsiBadge.classList.add("red");
+      } else {
+        rsiBadge.textContent = "Neutralny";
+        rsiBadge.classList.add("yellow");
+      }
+
+      stochBadge.classList.remove("green", "yellow", "red");
+      if (state.stoch > 80) {
+        stochBadge.textContent = "Ekstremum";
+        stochBadge.classList.add("red");
+      } else if (state.stoch < 20) {
+        stochBadge.textContent = "Wyprzedanie";
+        stochBadge.classList.add("green");
+      } else {
+        stochBadge.textContent = "Neutralny";
+        stochBadge.classList.add("yellow");
+      }
+
+      if (state.rsi > 70 && state.stoch > 80 && relVol > 0) {
+        momentumLabel.textContent = "silne ↑";
+      } else if (state.rsi < 30 && state.stoch < 20) {
+        momentumLabel.textContent = "silne ↓";
+      } else {
+        momentumLabel.textContent = "mieszane";
+      }
+
+      const range = state.resist - state.support;
+      const rel = Math.min(Math.max((state.price - state.support) / range, 0), 1);
+      priceMarker.style.left = (rel * 100) + "%";
+      priceMarkerLabel.textContent = "Now " + fmt(state.price);
+    }
+
+    function updateDecision() {
+      const decisionChip = document.getElementById("decisionChip");
+      const decisionLabel = document.getElementById("decisionLabel");
+      const decisionHint = document.getElementById("decisionHint");
+
+      const dec = calcDecision(state.rsi, state.macdPositive, state.price, state.pivot, state.resist);
+
+      const dot = decisionChip.querySelector(".signal-dot");
+      dot.classList.remove("green", "yellow", "red");
+      dot.classList.add(dec.color);
+      decisionLabel.textContent = dec.label;
+      decisionHint.textContent = dec.hint;
+
+      const posChip = document.getElementById("positionDecisionChip");
+      const posDot = document.getElementById("positionSignalDot");
+      const posLabel = document.getElementById("positionDecisionLabel");
+      posDot.classList.remove("green", "yellow", "red");
+      posDot.classList.add(dec.color);
+
+      if (dec.color === "green") {
+        posLabel.textContent = "Gotowość do dokupienia @ 260–270";
+      } else if (dec.color === "red") {
+        posLabel.textContent = "Sprzedaj 50% @ 285, trail 282";
+      } else {
+        posLabel.textContent = "HOLD, podciągaj SL";
+      }
+    }
+
+    function updatePosition() {
+      const posSizeEl = document.getElementById("posSize");
+      const posValueEl = document.getElementById("posValue");
+      const posPriceInline = document.getElementById("posPriceInline");
+      const avgCostEl = document.getElementById("avgCost");
+      const plValueEl = document.getElementById("plValue");
+
+      const posValue = state.size * state.price;
+      const plDollar = (state.price - state.avgCost) * state.size;
+      const plPct = ((state.price - state.avgCost) / state.avgCost) * 100;
+
+      posSizeEl.textContent = state.size;
+      posValueEl.textContent = fmt(posValue, 2);
+      posPriceInline.textContent = fmt(state.price);
+      avgCostEl.textContent = fmt(state.avgCost);
+      plValueEl.textContent = (plDollar >= 0 ? "+" : "") + fmt(plDollar, 2) +
+                              " USD (≈ " + (plPct >= 0 ? "+" : "") + fmt(plPct, 1) + "%)";
+      plValueEl.classList.toggle("positive", plDollar >= 0);
+      plValueEl.classList.toggle("negative", plDollar < 0);
+    }
+
+    function updateMacro() {
+      document.getElementById("xauValue").textContent = state.xau.toLocaleString("pl-PL");
+      document.getElementById("fxValue").textContent = fmt(state.fx, 2);
+    }
+
+    // INIT
+    updateSnapshot();
+    updateDecision();
+    updatePosition();
+    updateMacro();
+    setApiStatus("Łączenie z Alpha Vantage...", "info");
+
+    fetch3GOLPrice();
+    fetchXAU();
+    fetchFX();
+
+    setInterval(fetch3GOLPrice, 60000);
+    setInterval(fetchXAU, 300000);
+    setInterval(fetchFX, 300000);
+
+    document.getElementById("btnRefresh").addEventListener("click", () => {
+      const p = parseFloat(document.getElementById("inpPrice").value);
+      const r = parseFloat(document.getElementById("inpRSI").value);
+      const s = parseFloat(document.getElementById("inpStoch").value);
+      const v = parseFloat(document.getElementById("inpVol").value);
+
+      if (!isNaN(p)) state.price = p;
+      if (!isNaN(r)) state.rsi = r;
+      if (!isNaN(s)) state.stoch = s;
+      if (!isNaN(v)) state.volume = v;
+
+      updateSnapshot();
+      updateDecision();
+      updatePosition();
+    });
+
+    document.getElementById("btnRecalcPL").addEventListener("click", () => {
+      const size = parseFloat(document.getElementById("inpSize").value);
+      const avg = parseFloat(document.getElementById("inpAvgCost").value);
+      const tp1 = parseFloat(document.getElementById("inpTP1").value);
+      const sl = parseFloat(document.getElementById("inpSL").value);
+
+      if (!isNaN(size)) state.size = size;
+      if (!isNaN(avg)) state.avgCost = avg;
+      if (!isNaN(tp1)) state.tp1 = tp1;
+      if (!isNaN(sl)) state.sl = sl;
+
+      updatePosition();
+    });
+
+    document.getElementById("btnMacroUpdate").addEventListener("click", () => {
+      const xau = parseFloat(document.getElementById("inpXAU").value);
+      const fx = parseFloat(document.getElementById("inpFX").value);
+
+      if (!isNaN(xau)) state.xau = xau;
+      if (!isNaN(fx)) state.fx = fx;
+
+      updateMacro();
+    });
+
+    document.getElementById("btnHalfExit").addEventListener("click", () => {
+      state.size = state.size / 2;
+      document.getElementById("inpSize").value = state.size;
+      updatePosition();
+    });
+  </script>
+</body>
+</html>
